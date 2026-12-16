@@ -18,13 +18,14 @@ Install the following as development dependencies:
 - **concurrently**: runs Vite and Electron at the same time in one terminal.
 - **wait-on**: makes Electron wait until Vite's dev server is ready before opening.
 - **cross-env**: sets environment variables across Windows/macOS/Linux. Not needed yet, so you can skip it.
-### Current Project Structure (15th Dec 2026)
+### Current Project Structure (16th Dec 2026)
 
 ~~~
 D:\Lattice
 ├── backend  //python backend files
 ├── docs   //all markdowns and documentation
 └── frontend   //also run 'npm run dev' here + use this gitignore for frontend
+	├── electron
     ├── node_modules
     ├── public
     └── src
@@ -64,3 +65,20 @@ For Tunneling use Command:
 cloudflared tunnel --url linkToLocalHost
 ```
 
+### Explanation for frontend/electron/main.cjs
+
+| Code | What it does |
+|---|---|
+| `require('electron')` | Loads `app` (controls the program) and `BrowserWindow` (makes windows) |
+| `createWindow()` | Defines how to build a 1200×800 window |
+| `contextIsolation: true` | Keeps the page's code separate from Electron's preload code |
+| `nodeIntegration: false` | Stops the page from using Node, e.g. to read your files |
+| `win.loadURL(...)` | Shows the page served by Vite on port 5173 |
+| `app.whenReady()` | Waits for Electron to start, then creates the window |
+| `app.on('activate')` | On macOS, reopens a window when you click the dock icon |
+| `app.on('window-all-closed')` | Quits when all windows close, except on macOS |
+
+```JS
+nodeIntegration: false
+```
+this line blocks the frontend code from accesing the files and system, like a website cannot access your files and n shi cause it runs on a safe isolated sandbox but node can have system access and this line blocks that.
